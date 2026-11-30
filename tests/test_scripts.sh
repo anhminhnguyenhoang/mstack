@@ -403,10 +403,14 @@ FAIL_GATE=independent red "$G" merge "$W" "$T/draft.md"
 FAIL_GATE=card red "$G" merge "$W" "$T/draft.md"
 merged "Medium: first card finding [src: card, review-group:A1]
 - High: an untagged bullet finding"; red "$G" merge "$W" "$T/draft.md"
+merged "1. Medium: first card finding [src: card, review-group:A1]
+2. High: an untagged numbered finding"; red "$G" merge "$W" "$T/draft.md"
 printf 'B\tm-other\t\n' >> "$W/review-group/models.tsv"; merged "Medium: first card finding [src: card, review-group:A1]"; red "$G" merge "$W" "$T/draft.md"
 printf 'B\tm-other\tthe Task tool rejected m-two in this session\n' >> "$W/review-group/models.tsv"
 "$G" merge "$W" "$T/draft.md" >/dev/null || fail "merge gate red on a complete draft with a recorded fallback"
 [ "$(cat "$T/draft.md.gate")" = "$(sha256sum "$T/draft.md" | cut -d' ' -f1)" ] || fail "merge did not stamp the draft"
+merged "1. Medium: first card finding [src: card, review-group:A1]"
+"$G" merge "$W" "$T/draft.md" >/dev/null || fail "merge gate red on a numbered finding"
 merged "Medium: first card finding $(printf 'word %.0s' $(seq 45))[src: card, review-group:A1]"; red "$G" merge "$W" "$T/draft.md"
 W3="$T/work3"; work "$W3"; blind "$W3" A m-one "### 1. [warning] Off by one in a.py
 ### 2. [nit] Naming"; blind "$W3" B m-two "no findings"
