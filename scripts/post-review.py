@@ -12,7 +12,8 @@ or when the posted text has third-person coaching or a draft-only marker (exit 7
 VOICE_PHRASES below), or when it has no merge stamp from review-group-gate.py that matches
 its text (exit 8). The internal `[src: ...]` tags are stripped before posting, and the
 evidence labels become plain words: `[verified]` is dropped, `[inferred]` becomes
-`(not tested)`, and `[unverified]` becomes `(no source found)`.
+`(not tested)`, and `[unverified]` becomes `(no source found)`. A draft with an emoji is
+refused (exit 7): findings open with `High:`, `Medium:` or `Low:`.
 """
 import hashlib
 import json
@@ -39,6 +40,7 @@ VOICE_PHRASES = (
     r"^\W*(?:new|still-open|resolved) @ [0-9a-f]{7}:",
 )
 VOICE = re.compile("|".join(VOICE_PHRASES), re.I)
+EMOJI = re.compile("[\U0001F000-\U0001FAFF\u2600-\u27BF\u2B00-\u2BFF\uFE0F]")
 HUNK = re.compile(r"^@@ -\d+(?:,\d+)? \+(\d+)(?:,\d+)? @@")
 SOURCE = re.compile(r"\s*\[src: [^\]]*\]")
 ANCHOR = re.compile(r"^### (\S+?):(\d+)(?:-(\d+))?\s*$")
@@ -105,6 +107,9 @@ def main():
     voice = [f"{n}: {raw.strip()}" for n, raw in enumerate(text.splitlines(), 1) if VOICE.search(plain(raw))]
     if voice:
         die(7, "\n".join(voice) + "\nthe draft has third-person coaching or a draft-only marker. Edit it, then post.")
+    emoji = [f"{n}: {raw.strip()}" for n, raw in enumerate(text.splitlines(), 1) if EMOJI.search(raw)]
+    if emoji:
+        die(7, "\n".join(emoji) + "\nthe draft has an emoji. Use words (High:, Medium:, Low: for a finding), then post.")
 
     live = gh("api", f"repos/{repo}/pulls/{pr}", "--jq", ".head.sha").strip()
     if live != reviewed:

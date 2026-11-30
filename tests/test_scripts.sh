@@ -380,39 +380,43 @@ SURVIVED -- opened src/a.py: the bound is wrong
 KILLED -- opened src/a.py: the name is fine" "$tA" >/dev/null
 "$G" record-refute "$W" A --transcripts "$TR" >/dev/null || fail "record-refute red on the resumed reviewer's reply"
 [ "$(wc -l < "$W/independent.txt")" = 2 ] || fail "independent.txt not written from the reader"
-merged() { printf 'Reviewed head: %s\nReview (advisory): ⚠️ NEEDS WORK\n%s\nPerf (advisory): N/A — no runtime surface changed\n\n%s\n## Inline\n### src/a.py:2\n%s\n' "$sha" "${2:-Validation (deterministic): N/A — no runtime surface changed}" "$1" "${3:-on new1 [src: card, review-group:A1]}" > "$T/draft.md"; }
+merged() { printf 'Reviewed head: %s\nReview (advisory): NEEDS WORK\n%s\nPerf (advisory): N/A — no runtime surface changed\n\n%s\n## Inline\n### src/a.py:2\n%s\n' "$sha" "${2:-Validation (deterministic): N/A — no runtime surface changed}" "$1" "${3:-on new1 [src: card, review-group:A1]}" > "$T/draft.md"; }
 echo "A2 DROPPED capped -- a naming nit outside what this PR changes" > "$W/review-group/dispositions.txt"
-merged "⚠️ first card finding [src: card, review-group:A1]"
+merged "Medium: first card finding [src: card, review-group:A1]"
 "$G" prompt "$W" B --model m-two >/dev/null
 red "$G" merge "$W" "$T/draft.md"
 blind "$W" B m-two "no findings" || fail "reviewer B's empty review was refused"
 echo "A2 DROPPED -- a naming nit outside what this PR changes" > "$W/review-group/dispositions.txt"; red "$G" merge "$W" "$T/draft.md"
 echo "A2 DROPPED capped -- too short" > "$W/review-group/dispositions.txt"; red "$G" merge "$W" "$T/draft.md"
 printf 'A1 DROPPED out-of-scope -- the overflow is in code this PR does not change\nA2 DROPPED capped -- a naming nit outside what this PR changes\n' > "$W/review-group/dispositions.txt"
-merged "⚠️ second card finding [src: card]" "" "on new1 [src: card]"; red "$G" merge "$W" "$T/draft.md"
+merged "Medium: second card finding [src: card]" "" "on new1 [src: card]"; red "$G" merge "$W" "$T/draft.md"
 echo "A2 DROPPED capped -- a naming nit outside what this PR changes" > "$W/review-group/dispositions.txt"
-merged "⚠️ first card finding [src: card, review-group:A1]
-📝 an untagged finding"; red "$G" merge "$W" "$T/draft.md"
-merged "⚠️ first card finding [src: card, review-group:A1, review-group:A9]"; red "$G" merge "$W" "$T/draft.md"
-merged "⚠️ first card finding [src: card, review-group:A1]" "Validation (deterministic): PASS"; red "$G" merge "$W" "$T/draft.md"
-merged "$(for i in 1 2 3 4 5 6; do echo "📝 note $i [src: card, review-group:A1]"; done)"; red "$G" merge "$W" "$T/draft.md"
-merged "⚠️ first card finding [src: card, review-group:A1]" "" "This PR also leaks memory and must be rejected."; red "$G" merge "$W" "$T/draft.md"
-merged "⚠️ first card finding [src: card, review-group:A1]" "" "a claim from nowhere [src: convention:aiter]"; red "$G" merge "$W" "$T/draft.md"
-merged "⚠️ first card finding [src: card, review-group:A1]"
+merged "Medium: first card finding [src: card, review-group:A1]
+Low: an untagged finding"; red "$G" merge "$W" "$T/draft.md"
+merged "Medium: first card finding [src: card, review-group:A1, review-group:A9]"; red "$G" merge "$W" "$T/draft.md"
+merged "Medium: first card finding [src: card, review-group:A1]" "Validation (deterministic): PASS"; red "$G" merge "$W" "$T/draft.md"
+merged "$(for i in 1 2 3 4 5 6; do echo "Low: note $i [src: card, review-group:A1]"; done)"; red "$G" merge "$W" "$T/draft.md"
+merged "Medium: first card finding [src: card, review-group:A1]" "" "This PR also leaks memory and must be rejected."; red "$G" merge "$W" "$T/draft.md"
+merged "Medium: first card finding [src: card, review-group:A1]" "" "a claim from nowhere [src: convention:aiter]"; red "$G" merge "$W" "$T/draft.md"
+merged "Medium: first card finding [src: card, review-group:A1]"
 FAIL_GATE=independent red "$G" merge "$W" "$T/draft.md"
 FAIL_GATE=card red "$G" merge "$W" "$T/draft.md"
-merged "⚠️ first card finding [src: card, review-group:A1]
-- 🔴 an untagged bullet finding"; red "$G" merge "$W" "$T/draft.md"
-printf 'B\tm-other\t\n' >> "$W/review-group/models.tsv"; merged "⚠️ first card finding [src: card, review-group:A1]"; red "$G" merge "$W" "$T/draft.md"
+merged "Medium: first card finding [src: card, review-group:A1]
+- High: an untagged bullet finding"; red "$G" merge "$W" "$T/draft.md"
+merged "1. Medium: first card finding [src: card, review-group:A1]
+2. High: an untagged numbered finding"; red "$G" merge "$W" "$T/draft.md"
+printf 'B\tm-other\t\n' >> "$W/review-group/models.tsv"; merged "Medium: first card finding [src: card, review-group:A1]"; red "$G" merge "$W" "$T/draft.md"
 printf 'B\tm-other\tthe Task tool rejected m-two in this session\n' >> "$W/review-group/models.tsv"
 "$G" merge "$W" "$T/draft.md" >/dev/null || fail "merge gate red on a complete draft with a recorded fallback"
 [ "$(cat "$T/draft.md.gate")" = "$(sha256sum "$T/draft.md" | cut -d' ' -f1)" ] || fail "merge did not stamp the draft"
-merged "⚠️ first card finding $(printf 'word %.0s' $(seq 45))[src: card, review-group:A1]"; red "$G" merge "$W" "$T/draft.md"
+merged "1. Medium: first card finding [src: card, review-group:A1]"
+"$G" merge "$W" "$T/draft.md" >/dev/null || fail "merge gate red on a numbered finding"
+merged "Medium: first card finding $(printf 'word %.0s' $(seq 45))[src: card, review-group:A1]"; red "$G" merge "$W" "$T/draft.md"
 W3="$T/work3"; work "$W3"; blind "$W3" A m-one "### 1. [warning] Off by one in a.py
 ### 2. [nit] Naming"; blind "$W3" B m-two "no findings"
 cp "$W/independent.txt" "$W3/"; cp "$W/review-group/dispositions.txt" "$W3/review-group/"
 red "$G" merge "$W3" "$T/draft.md"
-W2="$T/work2"; work "$W2"; merged "⚠️ first card finding [src: card]" "" "on new1 [src: card]"
+W2="$T/work2"; work "$W2"; merged "Medium: first card finding [src: card]" "" "on new1 [src: card]"
 red "$G" merge "$W2" "$T/draft.md" --no-review-group "docs only, no code changed"
 cp "$W/independent.txt" "$W2/"
 red "$G" merge "$W2" "$T/draft.md" --no-review-group "the diff changes only the README file"
@@ -426,7 +430,7 @@ W5="$T/work5"; work "$W5"; printf 'Review (advisory): ✅ NO FINDINGS\nValidatio
 blind "$W5" A m-one "no findings"; blind "$W5" B m-two "no findings"
 "$G" refute-prompt "$W5" A >/dev/null || fail "refute-prompt red on a clean card"
 grep -q "^NONE AVAILABLE -- " "$W5/independent.txt" || fail "clean card: independent.txt does not say none available"
-printf 'Reviewed head: %s\nReview (advisory): ✅ NO FINDINGS\nValidation (deterministic): N/A — no runtime surface changed\nPerf (advisory): N/A — no runtime surface changed\n' "$sha" > "$T/clean.md"
+printf 'Reviewed head: %s\nReview (advisory): NO FINDINGS\nValidation (deterministic): N/A — no runtime surface changed\nPerf (advisory): N/A — no runtime surface changed\n' "$sha" > "$T/clean.md"
 "$G" merge "$W5" "$T/clean.md" >/dev/null || fail "a clean PR cannot pass the merge gate"
 W6="$T/work6"; work "$W6"
 printf '{"title": "Fix the a.py bound", "body": "Because b.\\r\\nThe tail is masked."}' > "$W6/pr_meta.json"
@@ -436,9 +440,9 @@ LD="$T/ledger"; WL="$T/work-ledger"; mkdir -p "$LD"; work "$WL"
 blind "$WL" A m-one "no findings" && blind "$WL" B m-two "no findings" && cp "$W/independent.txt" "$WL/" && cp "$W/review-group/reader" "$WL/review-group/" || fail "ledger fixture: reviewers or reader"
 L1="$LD/review-draft-o-r-7.md"; LDG="$LD/review-ledger-o-r-7.json"
 third=$(printf 'c%.0s' {1..40}) fourth=$(printf 'd%.0s' {1..40}) fifth=$(printf 'e%.0s' {1..40})
-ldraft() { printf 'Reviewed head: %s\nReview (advisory): ⚠️ NEEDS WORK\nValidation (deterministic): N/A — no runtime surface changed\nPerf (advisory): N/A — no runtime surface changed\n\n%s\n## Inline\n%s\n' "$1" "$2" "$3" > "$L1"; }
+ldraft() { printf 'Reviewed head: %s\nReview (advisory): NEEDS WORK\nValidation (deterministic): N/A — no runtime surface changed\nPerf (advisory): N/A — no runtime surface changed\n\n%s\n## Inline\n%s\n' "$1" "$2" "$3" > "$L1"; }
 lf() { python3 -c 'import json,sys; f=json.load(open(sys.argv[1]))["findings"]; print(eval(sys.argv[2], {"f": f}))' "$LDG" "$1"; }
-X="⚠️ Off by one in the bound check [src: card]"
+X="Medium: Off by one in the bound check [src: card]"
 XA="### src/a.py:2-3
 the bound check skips the last element. [src: card]"
 ldraft "$sha" "$X" "$XA"; "$G" merge "$WL" "$L1" >/dev/null || fail "ledger: round one stayed red"
@@ -449,7 +453,7 @@ cp "$LDG" "$T/ledger.before"
 ldraft "$other" "$X" "### src/a.py:3
 the bound check skips the last element. [src: card]"
 red "$G" merge "$WL" "$L1"; cmp -s "$LDG" "$T/ledger.before" || fail "a red merge rewrote the ledger"
-ldraft "$other" "⚠️ Off by one in the bound check [src: card]" "### src/c.py:50
+ldraft "$other" "Medium: Off by one in the bound check [src: card]" "### src/c.py:50
 the same check, in another file. [src: card]"
 red "$G" merge "$WL" "$L1"
 printf -- '- P1 `src/a.py:2-3` (commit %s): Off by one in the bound check\n' "$sha" > "$LD/prior-round.md"
@@ -519,6 +523,13 @@ on both new lines [inferred, no GPU here] the second run agrees
 [ "$(payload '"(not tested: no NVIDIA GPU here)" in p["body"] and "(not tested)" in p["body"] and "(no source found)" in p["body"]')" = True ] || fail "body lacks plain labels"
 [ "$(payload '[c["body"] for c in p["comments"]]')" = "['on new1', 'on both new lines (not tested: no GPU here) the second run agrees', '(no source found) the bullet line']" ] || fail "inline labels not plain: $(payload '[c["body"] for c in p["comments"]]')"
 [ "$(payload '"Plain words. The lint passes on the branch." in p["body"] and "(not tested) Both labels share one line." in p["body"] and "(no source found)." in p["body"]')" = True ] || fail "label spacing wrong"
+draft "High: Late rank is wrong.
+- Low: Default has no basis.
+## Inline
+### src/a.py:2
+Medium: on new1"
+[ "$(post "$sha" COMMENT 2>/dev/null)" = https://example/review ] || fail "post refused a draft with severity words"
+[ "$(payload '"High: Late rank is wrong." in p["body"] and "- Low: Default has no basis." in p["body"] and p["comments"][0]["body"] == "Medium: on new1"')" = True ] || fail "severity words not posted as written"
 [ "$(EXISTING=1 REPOST=1 post "$sha" COMMENT 2>/dev/null)" = https://example/review ] || fail "REPOST=1 refused"
 set +e
 post "$other" COMMENT 2>/dev/null; [ $? -eq 3 ] || fail "posted although head moved"
@@ -531,6 +542,8 @@ printf '# local only\nsecret-model-[0-9]+\n' > "$H/.cursor/mstack/leak-patterns.
 draft "tuned for Secret-Model-7"; post "$sha" COMMENT 2>/dev/null; [ $? -eq 6 ] || fail "posted a name from leak-patterns.txt"
 draft "tuned for a public model"; post "$sha" COMMENT >/dev/null 2>&1; [ $? -eq 0 ] || fail "leak-patterns.txt blocked a clean draft"
 draft "The reviewer should split this PR."; post "$sha" COMMENT 2>/dev/null; [ $? -eq 7 ] || fail "posted third-person coaching"
+draft "🔴 Late rank is wrong."; post "$sha" COMMENT 2>/dev/null; [ $? -eq 7 ] || fail "posted a severity emoji"
+draft "Ship it ✅ after the rebase."; post "$sha" COMMENT 2>/dev/null; [ $? -eq 7 ] || fail "posted a decorative emoji"
 draft "Summary.
 ## Inline
 ### src/a.py:2
@@ -554,6 +567,11 @@ long="$(printf 'word %.0s' $(seq 100))end."
 printf 'The test passes on gfx950. Please review.\n' > "$D/slack-draft-ok.md"
 "$DL" "$D/slack-draft-ok.md" >/dev/null || fail "draft lint red on a clean Slack draft"
 printf 'Thanks for the PR. The test passes.\n' > "$D/slack-draft-thanks.md"; red "$DL" "$D/slack-draft-thanks.md"
+printf 'High: the bound is off by one.\n' > "$D/review-draft-words.md"; "$DL" "$D/review-draft-words.md" >/dev/null || fail "draft lint red on a severity word"
+for e in '\U0001F534' '\u26A0\uFE0F' '\u2705' '\U0001F680'; do
+  printf '%b the bound is off by one.\n' "$e" > "$D/review-draft-emoji.md"; red "$DL" "$D/review-draft-emoji.md"
+done
+printf '| %b |\nPerf (advisory): %b\n' '\U0001F4DD' '\u26A0' > "$D/review-draft-emoji-card.md"; red "$DL" "$D/review-draft-emoji-card.md"
 printf '%s\n' "$long" > "$D/review-draft-long.md"; red "$DL" "$D/review-draft-long.md"
 printf '```\n%s\n```\n| %s |\nPerf (advisory): %s\n' "$long" "$long" "$long" > "$D/review-draft-exempt.md"
 "$DL" "$D/review-draft-exempt.md" >/dev/null || fail "draft lint counted code, a table, or a card line as prose"
