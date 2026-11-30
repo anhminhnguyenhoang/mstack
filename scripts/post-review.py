@@ -12,7 +12,8 @@ or when the posted text has third-person coaching or a draft-only marker (exit 7
 VOICE_PHRASES below), or when it has no merge stamp from review-group-gate.py that matches
 its text (exit 8). The internal `[src: ...]` tags are stripped before posting, and the
 evidence labels become plain words: `[verified]` is dropped, `[inferred]` becomes
-`(not tested)`, and `[unverified]` becomes `(no source found)`.
+`(not tested)`, and `[unverified]` becomes `(no source found)`. The severity markers that
+open a finding line become words: 🔴 `High:`, ⚠️ `Medium:`, 📝 `Low:`.
 """
 import hashlib
 import json
@@ -48,6 +49,9 @@ LABEL_REWRITES = [
     (re.compile(r"\[inferred, ([^\]]*)\]"), r"(not tested: \1)"),
     (re.compile(r"\[inferred\]"), "(not tested)"),
     (re.compile(r"\[unverified\]"), "(no source found)"),
+    (re.compile(r"^([ \t]*(?:[-*+][ \t]+)?)\U0001F534[ \t]*", re.MULTILINE), r"\1High: "),
+    (re.compile(r"^([ \t]*(?:[-*+][ \t]+)?)\u26A0\uFE0F?[ \t]*", re.MULTILINE), r"\1Medium: "),
+    (re.compile(r"^([ \t]*(?:[-*+][ \t]+)?)\U0001F4DD[ \t]*", re.MULTILINE), r"\1Low: "),
 ]
 
 

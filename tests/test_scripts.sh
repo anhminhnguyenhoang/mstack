@@ -519,6 +519,15 @@ on both new lines [inferred, no GPU here] the second run agrees
 [ "$(payload '"(not tested: no NVIDIA GPU here)" in p["body"] and "(not tested)" in p["body"] and "(no source found)" in p["body"]')" = True ] || fail "body lacks plain labels"
 [ "$(payload '[c["body"] for c in p["comments"]]')" = "['on new1', 'on both new lines (not tested: no GPU here) the second run agrees', '(no source found) the bullet line']" ] || fail "inline labels not plain: $(payload '[c["body"] for c in p["comments"]]')"
 [ "$(payload '"Plain words. The lint passes on the branch." in p["body"] and "(not tested) Both labels share one line." in p["body"] and "(no source found)." in p["body"]')" = True ] || fail "label spacing wrong"
+draft "🔴 Late rank is wrong.
+⚠️ Waits one limit.
+- 📝 Default has no basis.
+## Inline
+### src/a.py:2
+⚠️ on new1"
+[ "$(post "$sha" COMMENT 2>/dev/null)" = https://example/review ] || fail "post refused a draft with severity markers"
+[ "$(payload '"High: Late rank is wrong." in p["body"] and "Medium: Waits one limit." in p["body"] and "- Low: Default has no basis." in p["body"] and p["comments"][0]["body"] == "Medium: on new1"')" = True ] || fail "severity markers not plain: $(payload 'p["body"]')"
+[ "$(payload 'all(s not in t for t in [p["body"], *[c["body"] for c in p["comments"]]] for s in ["\U0001F534", "\u26A0", "\U0001F4DD"])')" = True ] || fail "severity emoji were posted"
 [ "$(EXISTING=1 REPOST=1 post "$sha" COMMENT 2>/dev/null)" = https://example/review ] || fail "REPOST=1 refused"
 set +e
 post "$other" COMMENT 2>/dev/null; [ $? -eq 3 ] || fail "posted although head moved"
