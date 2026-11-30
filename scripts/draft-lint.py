@@ -16,7 +16,7 @@ The channel comes from the file name when --channel is absent:
   review-draft-*       pr-review   no total cap
   pr-draft-*, pr-description-draft*   pr-body   no total cap
 
-Every channel fails on a pleasantry, on a sentence longer than 100 words, on a sentence of
+Every channel fails on an emoji anywhere in the draft, on a pleasantry, on a sentence longer than 100 words, on a sentence of
 6 or more words that the draft repeats, and on a prose term from the optional machine-local
 file ~/.cursor/mstack/jargon.txt (one term per line, # starts a comment).
 Prose is the text outside fenced code, tables, headings, and the review card's
@@ -54,6 +54,7 @@ REPEAT_WORDS = 6
 VERSION = re.compile(r"^(?P<stem>.+?)(?:-v(?P<n>\d+))?\.md$")
 SEEN = os.path.join(os.environ.get("XDG_CACHE_HOME") or os.path.join(os.environ["HOME"], ".cache"), "mstack", "draft-lint")
 CARD = ("Reviewed head:", "Review (", "Validation (", "Perf (")
+EMOJI = re.compile("[\U0001F000-\U0001FAFF\u2600-\u27BF\u2B00-\u2BFF\uFE0F]")
 PLEASANTRY = re.compile(
     r"(?<![\w-])(thanks?|thank you|thx|great (?:work|job|pr|change|catch|stuff)|nice (?:work|job|catch|pr|change)|awesome|"
     r"kudos|cheers|appreciated?|hope (?:this|that) helps|let me know|feel free|happy to help|sorry|just wanted to)(?![\w-])"
@@ -125,7 +126,12 @@ def lint(path, channel):
     errs, total = location_errors(path), 0
     jargon = jargon_terms()
     sentences = {}
-    for n, line in prose_lines(open(path, encoding="utf-8").read()):
+    text = open(path, encoding="utf-8").read()
+    for n, raw in enumerate(text.splitlines(), 1):
+        m = EMOJI.search(raw)
+        if m:
+            errs.append(f"line {n}: emoji `{m.group(0)}`: use words (High:, Medium:, Low: for a finding)")
+    for n, line in prose_lines(text):
         total += len(words(line))
         m = PLEASANTRY.search(line)
         if m:

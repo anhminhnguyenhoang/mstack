@@ -48,7 +48,10 @@ INTERROGATE = os.path.join(ROOT, "skills", "interrogate", "references")
 SKILL_FUNCTIONS = os.path.join(ROOT, "skills", "ateam-mode", "references", "skill-functions.md")
 MODELS_RULE = os.path.expanduser(os.environ.get("MSTACK_MODELS_RULE", "~/.cursor/rules/mstack-models.mdc"))
 DEFAULT_REVIEWERS = ["claude-opus-5-5-xhigh", "claude-sonnet-5-5-high"]
-FINDING = re.compile(r"^\s*(?:[-*+]\s+)?(🔴|⚠|📝)")
+SEVERITY = r"(?:\*\*)?(?:High|Medium|Low)(?:\*\*)?:"
+FINDING = re.compile(rf"^\s*(?:[-*+]\s+)?{SEVERITY}")
+# The card is the upstream pr.review skill's format, which marks findings with emoji.
+CARD_FINDING = re.compile(rf"^\s*(?:[-*+]\s+)?(?:\U0001F534|\u26A0|\U0001F4DD|{SEVERITY})")
 HEADING = re.compile(r"^#{2,4}\s*\d+[.)]", re.M)
 PARSED = re.compile(r"^#{2,4}\s*(\d+)[.)]\s*\**\[?(critical|warning|nit)\]?\**\s*[:\-\u2013\u2014]?\s*(.+)$", re.M | re.I)
 SOURCE = re.compile(r"\[src: ([^\]]+)\]")
@@ -61,7 +64,7 @@ BODY_WORDS = 40
 LEDGER_OPEN = ("new", "still-open")
 NOTE = re.compile(r"^\W*(still-open|resolved) @ ([0-9a-f]{7}): P(\d+)\b", re.M)
 PRIOR = re.compile(r"^\W*P(\d+)\b.*?[\s`]([^\s:`]+):(\d+)(?:-(\d+))?", re.M)
-MARK = re.compile(r"^\s*(?:[-*+]\s+)?(?:🔴|⚠\uFE0F?|📝)\s*")
+MARK = re.compile(rf"^\s*(?:[-*+]\s+)?(?:\U0001F534|\u26A0\uFE0F?|\U0001F4DD|{SEVERITY})\s*")
 TITLE_END = re.compile(r"[:;\u2014\u2013]| -- |\. ")
 
 
@@ -150,7 +153,7 @@ def check_nonce(work, name, reply):
 
 
 def card_findings(work):
-    return [l for l in read(os.path.join(work, "card.md")).splitlines() if FINDING.match(l)]
+    return [l for l in read(os.path.join(work, "card.md")).splitlines() if CARD_FINDING.match(l)]
 
 
 def blind_prompt(work, label, model, fallback):
