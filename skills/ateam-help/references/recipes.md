@@ -7,6 +7,7 @@ Swap in the real paths, skills, and done checks. Informal wording works.
 - `/ateam-mode read PROJ-123 and its comments. restate the underlying issue in your own words, in plain english.`
 - `/ateam-mode investigate why <symptom>. give me what we know, what data you used, and your best hypotheses. don't change any code yet.`
 - `use /how to understand how <dispatch> picks a kernel. then use /why to find out why it started picking the HIP kernel.`
+- `/reframe <what you're building, in your own words>`
 - `/recall my work on <kernel> from last week, then read PROJ-123.`
 - `/teach me why you implemented it this way and not <other way>. what did you trade off?`
 - `/ateam-mode take over this branch. read the decision log, find what's done, and continue. don't redo finished work.`
@@ -37,6 +38,7 @@ Swap in the real paths, skills, and done checks. Informal wording works.
 ## Review and ship
 
 - `/interrogate the whole branch, but skeptically. don't change anything yet. no nitpicks unless it's a real bug or regression.` Read the Dropped list too.
+- `/no-prose <dir or repo>` audits agent-facing markdown, replaces enforceable rules with code or checks, and tests which prose to keep.
 - `/ateam-mode check every kernel under <dir> with the isa.diff skill function. one worker per kernel. one report.`
 - `/ateam-mode open the pr. small ordered commits, evidence in the description.`
 - `/ateam-mode babysit this pr. get it green.` For status only: `/ateam-mode check on pr <number>. anything outstanding?`

@@ -97,6 +97,7 @@ The default answer is `/ateam-mode`, which runs most of the others when its step
 | Map the GPU hosts, containers, repo remotes, Jira sites, and optional local resources for this machine | `/setup-mstack env` |
 | Turn what a finished task taught into skill edits | [`/reflect`](../reflect/SKILL.md) |
 | Stop agents from repeating the same mistakes in this repo | [`/correct`](../correct/SKILL.md) |
+| Audit agent-facing prose, replace enforceable rules with code or checks, and test which prose to keep | [`/no-prose`](../no-prose/SKILL.md) |
 | Find their way around mstack | `/ateam-help` |
 
 If a skill directory next to this one is missing from the table, read its frontmatter and route by its description. The `principle-*` directories are covered under principles below.
@@ -109,6 +110,7 @@ Close calls:
 - `/interrogate` has adversaries try to break a local diff and keeps only the findings a run proves. The PR review playbook reviews a PR by number. It checks repo rules and GPU evidence, runs the same review group, and writes a draft that the human posts. `/blast-radius` looks for breakage outside the diff and proves the one fact that makes the change safe.
 - `/recall` rebuilds context across recent chats. `/ketchup` covers only this chat since the user's last message. Resuming one specific chat or branch is the Session pickup playbook.
 - `/figure-it-out` designs one rigorous run. A program of many stacked PRs is a Multi-phase plan, run by an Autopilot playbook. The Autonomous run playbook drives one task to a finish condition.
+- `/correct` starts from repeated agent mistakes. `/no-prose` starts from existing docs, rules, and skills. It runs only when invoked and uses blinded ablation to decide which remaining prose to keep.
 
 Not in mstack:
 

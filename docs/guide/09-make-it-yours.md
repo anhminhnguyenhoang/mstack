@@ -1,6 +1,6 @@
 # Make it yours
 
-ateam-mode is one person's style. Its playbooks, routing, and model roles work as well with your style. This page covers capturing lessons from a session, fixing the repo so agents stop repeating mistakes, authoring a focused skill, and testing a skill change before you trust it.
+ateam-mode is one person's style. Its playbooks, routing, and model roles work as well with your style. This page covers capturing lessons from a session, fixing recurring mistakes, pruning agent-facing prose, authoring skills, and testing skill changes.
 
 Start smaller than you think. You don't need many skills on day one, or even this whole plugin. Prompt plainly, watch where agents fail, and add a skill or a check when the same failure shows up twice.
 
@@ -32,6 +32,16 @@ Human review isn't on the list. A reviewer who must catch the same mistake on ev
 It reads recent commits, reverts, review comments, and comments that explain workarounds, then groups the mistakes into classes. A class counts once it has happened twice. It fixes the most frequent classes one commit each, at the highest level that works, and proves each new check fails on a real past mistake. It also keeps a table in the agent instruction file that pairs each rule with what enforces it, so a rule that nothing enforces shows up as a repeat. The reply lists each class with its evidence, the level chosen, and why a higher level didn't work.
 
 Run it with no argument and it finds the classes from history on its own. `/reflect` and `/correct` split the work. `/reflect` improves skills from one session. `/correct` changes the repo so a mistake class can't come back. Pair it with `/architect` when the fix is a new boundary. [Run many projects in parallel](./07-overnight.md#run-many-projects-in-parallel) has a prompt that does both across a whole repo.
+
+## Prune agent-facing prose with `/no-prose`
+
+```text
+/no-prose <dir or repo>
+```
+
+[`/no-prose`](../../skills/no-prose/SKILL.md) audits agent-facing files such as `AGENTS.md`, rules, skills, and architecture docs. It uses the repository root if you name no files or directories. It replaces enforceable rules with code or checks and keeps guardrails that no verified replacement enforces.
+
+`/correct` starts from repeated agent mistakes. `/no-prose` starts from existing instructions. It uses the [Eval playbook](../../skills/ateam-mode/playbooks/eval.md) to test whether remaining prose changes results before it prunes that prose.
 
 ## Author a focused skill
 
@@ -71,9 +81,9 @@ When a skill keeps missing and you know what it should do, change and test it in
 
 Ask for the eval up front to guard against overfitting. A fix written from one bad session tends to overfit that session, and over many edits the skill drifts. The eval catches the drift before it ships.
 
-The [Eval playbook](../../skills/ateam-mode/playbooks/eval.md) is built around one failure mode, the observer effect. An agent that knows it's being evaluated behaves differently. So candidate agents get an organic-looking task in sanitized directories, never the words "eval" or "candidate", and never each other's existence. One judge scores all outputs under neutral labels, and chain-following gets graded from which files each candidate actually read, not from what it claims.
+The [Eval playbook](../../skills/ateam-mode/playbooks/eval.md) pairs each change with an unmodified control on the same task and model. Candidates get an ordinary user request in separate directories. Do not tell them what you measure or that other runs exist.
 
-Read every output yourself before accepting the verdict. If you disagree with the judge, suspect the rubric before you suspect your judgment.
+Grade from deterministic checks and actual file reads. If those checks do not decide the result, ask a blinded judge to score the subjective parts under neutral labels. Read every output yourself before accepting the verdict.
 
 **Pitfall:** don't edit a skill mid-task because it's misbehaving. Fix it in its own PR and keep the task moving. A skill edit that ships tangled into feature work is invisible to review and impossible to evaluate.
 
